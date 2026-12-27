@@ -1,289 +1,118 @@
+# CloudOps Dashboard
 
-![       CloudOps Dashboard Banner       ](cloudops-banner.gif.gif)
-------------------
+### AWS Cloud Infrastructure & DevOps Automation Platform
 
-## 📌 Overview
+CloudOps Dashboard is a cloud operations and DevOps engineering project
+designed to bring application infrastructure, deployment workflows,
+container management, security and observability into one platform.
 
-**CloudOps Dashboard** is a learning and portfolio project that brings project configuration and AWS EC2 visibility into one web interface.
+This project combines a React frontend, Node.js API and PostgreSQL
+database with an AWS-based infrastructure and automation implementation.
 
-Users can create an account, configure a cloud workspace, save project details, and retrieve EC2 instance information from supported AWS regions. The React frontend communicates with a Node.js/Express API, which handles authentication, PostgreSQL operations, and AWS requests.
+## Project objectives
 
-> 🎯 **Project focus:** Full-stack development, AWS SDK integration, secure API design, and cloud infrastructure visibility.
+- Provision AWS infrastructure using Terraform.
+- Establish reusable and secure infrastructure configurations.
+- Build CI/CD workflows with Jenkins.
+- Perform code quality analysis with SonarQube.
+- Scan source code and container images with Trivy.
+- Build and store container images using Docker and Amazon ECR.
+- Deploy workloads to Amazon EKS.
+- Implement GitOps delivery using Argo CD.
+- Monitor infrastructure and applications using Prometheus and Grafana.
 
-## ✨ Features
+## Application technology
 
-| Module | What it does | Current state |
+| Component | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Backend | Node.js, Express |
+| Database | PostgreSQL |
+| Authentication | JWT |
+| Cloud integration | AWS SDK |
+| Infrastructure as Code | Terraform |
+| Containerisation | Docker |
+| CI/CD | Jenkins |
+| Code quality | SonarQube |
+| Vulnerability scanning | Trivy |
+| Container registry | Amazon ECR |
+| Orchestration | Kubernetes, Amazon EKS |
+| GitOps | Argo CD |
+| Monitoring | Prometheus, Grafana |
+
+## Application capabilities
+
+| Module | Description | Status |
 |---|---|---|
-| 🔑 Authentication | Register, sign in, JWT-based sessions, protected API routes | Implemented |
-| 🗂️ Project Workspace | Create and view one project per account, including AWS region and GitHub repository URL | Implemented |
-| ☁️ AWS Infrastructure | Retrieve EC2 instances and display instance ID, type, state, IP addresses, and Availability Zone | Implemented |
-| 🧭 Overview | Display workspace details and available dashboard modules | Implemented |
-| 🚀 Deployment | Navigation and placeholder screen for future deployment functionality | Planned |
-| 📈 Observability | Navigation and placeholder screen; live metrics are not connected yet | Planned |
-
-### ☁️ EC2 regions supported
-
-- Asia Pacific (Mumbai) — `ap-south-1`
-- Asia Pacific (Hyderabad) — `ap-south-2`
-- US East (N. Virginia) — `us-east-1`
-- US West (Oregon) — `us-west-2`
-- Europe (Ireland) — `eu-west-1`
-
-## 🖥️ Interface Preview
-
-A real dashboard GIF and screenshots will be added after capturing the current running application. This keeps the repository preview authentic and avoids using mock product visuals.
-
-## 🏗️ Architecture
-
-The browser sends requests to the Express API. The API validates requests, authenticates users, reads and writes workspace data in PostgreSQL, and uses the AWS SDK to retrieve EC2 information.
-
-```mermaid
-flowchart TD
-    U["👤 User / Browser"] --> FE["⚛️ React + Vite Frontend"]
-    FE -->|"REST API /api"| API["🟢 Node.js + Express"]
-    API --> AUTH["🔐 JWT Authentication"]
-    API --> DB[("🐘 PostgreSQL")]
-    API --> SDK["☁️ AWS SDK for JavaScript"]
-    IAM["🛡️ AWS IAM Permissions"] --> SDK
-    SDK --> EC2["🖥️ Amazon EC2"]
-    EC2 --> SDK
-    SDK --> API
-    API --> FE
-```
-
-## 🧰 Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React 19, Vite |
-| UI / Icons | CSS, Lucide React |
-| Backend | Node.js, Express 5 |
-| Database | PostgreSQL, node-postgres (`pg`) |
-| Authentication | JSON Web Token (`jsonwebtoken`), bcryptjs |
-| Validation | Zod |
-| Security middleware | Helmet, CORS, express-rate-limit |
-| Cloud integration | AWS SDK for JavaScript — EC2 client |
-| Development | Git, npm, ESLint |
-
-## 📂 Project Structure
-
-```text
-cloudops-dashboard/
-├── backend/
-│   ├── middleware/
-│   │   └── auth.js
-│   ├── routes/
-│   │   ├── auth.js
-│   │   ├── projects.js
-│   │   └── aws.js
-│   ├── db.js
-│   ├── schema.sql
-│   ├── server.js
-│   └── package.json
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── App.jsx
-│   │   ├── CreateProject.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
-│
-└── README.md
-```
-
-## ⚙️ Getting Started
-
-### 📋 Prerequisites
-
-Install the following before running the project:
-
-- Node.js and npm
-- PostgreSQL
-- Git
-- An AWS account with permission to describe EC2 instances
-
-### 1️⃣ Clone the repository
-
-```bash
-git clone https://github.com/Mahek-319/cloudops-dashboard.git
-cd cloudops-dashboard
-```
-
-### 2️⃣ Configure PostgreSQL
-
-Create a database named `cloudops_db`, then apply the schema:
-
-```sql
-CREATE DATABASE cloudops_db;
-```
-
-Run the schema from the repository root:
-
-```bash
-psql -U postgres -d cloudops_db -f backend/schema.sql
-```
-
-If your PostgreSQL username is not `postgres`, replace it with your own database user.
-
-### 3️⃣ Configure backend environment
-
-Create a file named `.env` inside the `backend/` directory:
-
-```env
-PORT=5000
-FRONTEND_URL=http://localhost:5173
-
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=cloudops_db
-DB_USER=postgres
-DB_PASSWORD=replace_with_your_database_password
-
-JWT_SECRET=replace_with_a_long_random_secret
-```
-
-Use your own database values. Keep this file private and never commit real credentials.
-
-### 4️⃣ Install and start the backend
-
-Open a terminal in the repository root:
-
-```bash
-cd backend
-npm install
-npm run dev
-```
-
-The API listens on `http://127.0.0.1:5000`.
-
-Health check:
-
-```bash
-curl http://127.0.0.1:5000/api/health
-```
-
-### 5️⃣ Install and start the frontend
-
-Open a second terminal in the repository root:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser. The Vite development server proxies `/api` requests to the backend.
-
-## 🔌 API Overview
-
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| GET | `/api/health` | API health check | Public |
-| POST | `/api/auth/register` | Create an account | Public |
-| POST | `/api/auth/login` | Sign in | Public |
-| GET | `/api/auth/me` | Get current user profile | JWT required |
-| GET | `/api/projects` | Get the signed-in user's project | JWT required |
-| POST | `/api/projects` | Create a project | JWT required |
-| GET | `/api/aws/ec2/instances?region=ap-south-1` | List EC2 instances in a supported region | JWT required |
-
-For protected endpoints, send the access token in the request header:
-
-```http
-Authorization: Bearer <your_jwt_token>
-```
----
-
-## Documentation
-
-Detailed project documentation is available in the [`docs/`](docs/) directory.
-
-| Documentation | Description |
-|---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Application architecture and components |
-| [Setup Guide](docs/SETUP.md) | Installation and local setup instructions |
-| [API Reference](docs/API.md) | Backend REST API endpoints |
-| [Database](docs/DATABASE.md) | PostgreSQL schema and relationships |
-| [AWS Configuration](docs/AWS_CONFIGURATION.md) | AWS services, IAM and permissions |
-| [Deployment Tracking](docs/DEPLOYMENTS.md) | Deployment records and status workflow |
-| [Docker Documentation](docs/DOCKER.md) | Docker resources and planned containerization approach |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and solutions |
-
-For installation instructions, start with the [Setup Guide](docs/SETUP.md).
-
-## 🛡️ Security
-
-The current codebase includes several application security measures:
-
-- 🔐 JWT authentication for protected API routes
-- 🔒 Password hashing with bcryptjs
-- 🧱 Helmet security headers
-- 🚦 API rate limiting
-- 🧪 Request validation with Zod
-- 🌐 Configurable frontend CORS origin
-- 🔑 Environment-based database credentials and JWT secret
-- ☁️ AWS SDK credential resolution through the AWS credential provider chain
-
-**AWS permissions:** Grant only the permissions required by the application, including read access to describe EC2 instances in the regions you intend to use. When running on EC2, prefer an appropriately scoped instance role over storing long-lived AWS keys in the application.
-
-## 🧪 Available Scripts
-
-### Backend
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start API with Node watch mode |
-| `npm start` | Start API |
-
-### Frontend
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Vite development server |
-| `npm run build` | Create production frontend build |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint |
-
-## 🗺️ Roadmap
-
-The following items are future work, not claims of completed functionality:
-
-- [ ] Complete deployment management and deployment history
-- [ ] Integrate live CloudWatch metrics and observability charts
-- [ ] Add Dockerfiles and Docker Compose for repeatable local setup
-- [ ] Add automated CI checks with GitHub Actions
-- [ ] Expand automated tests and API documentation
-- [ ] Capture and add real application screenshots and a demo GIF
-
-## ⚠️ Current Scope & Limitations
-
-- This is a **learning and portfolio project**, not a production-certified cloud management platform.
-- The current AWS integration retrieves EC2 instance information; it does not modify or control EC2 instances.
-- Deployment and Observability are currently placeholder dashboard sections.
-- Automated deployment, CI/CD execution, live CloudWatch metrics, Docker orchestration, and Terraform provisioning are not implemented in the current repository version.
-- Configure AWS permissions and PostgreSQL connectivity for your own environment before running the application.
-
-## 🤝 Contributing
-
-Suggestions and improvements are welcome. For substantial changes, open an issue first to discuss what you would like to improve.
-
-## 👩‍💻 Author
-
-**Mahek Gupta**
-
-Cloud & DevOps Engineering
+| Authentication | User registration and login | Existing functionality |
+| Project workspace | Project configuration and details | Existing functionality |
+| AWS infrastructure | EC2 instance visibility | Existing functionality |
+| Deployment | Deployment management | Planned integration |
+| CI/CD pipeline | Automated build and delivery | Planned integration |
+| Container registry | Image management with ECR | Planned integration |
+| Kubernetes | EKS workload visibility | Planned integration |
+| GitOps | Argo CD integration | Planned integration |
+| Security | Code and image scanning | Planned integration |
+| Observability | Prometheus and Grafana | Planned integration |
+
+Status will be updated as each component is implemented and validated.
+
+## Repository structure
+
+The repository will progressively include:
+
+- `frontend/` — React application.
+- `backend/` — Express API.
+- `terraform/` — Infrastructure provisioning and state bootstrap.
+- `jenkins/` — CI/CD pipeline definitions.
+- `kubernetes/` — Kubernetes manifests.
+- `argocd/` — GitOps application configuration.
+- `monitoring/` — Prometheus and Grafana configuration.
+- `docs/` — Architecture, setup, security and deployment documentation.
+
+## Development approach
+
+The project is being developed incrementally:
+
+1. Review and customise the existing application.
+2. Validate frontend, backend and database functionality.
+3. Implement and test Docker configurations.
+4. Build Terraform infrastructure and remote state configuration.
+5. Implement CI/CD and security scanning.
+6. Deploy application workloads to Amazon EKS.
+7. Configure Argo CD GitOps delivery.
+8. Implement Prometheus and Grafana monitoring.
+9. Document and validate the complete solution.
+
+## Security principles
+
+- Do not commit AWS access keys, passwords or secrets.
+- Use IAM roles and least-privilege permissions.
+- Keep application secrets outside source code.
+- Scan source code and container images.
+- Use immutable image tags for deployments.
+- Protect Terraform state and its access permissions.
+
+## Project scope
+
+This is a hands-on DevOps and cloud engineering portfolio project.
+Features will only be described as implemented after they have been
+configured and tested. It is not represented as a production-certified
+cloud management service.
+
+## Credits and attribution
+
+The initial application structure and implementation were derived
+from the public CloudOps Dashboard project by **Mahek Gupta**:
+
+https://github.com/Mahek-319/cloudops-dashboard
+
+This repository is an independently customised and extended DevOps
+implementation. Original contributions are acknowledged, and subsequent
+infrastructure, automation and application changes will be documented
+as this project develops.
 
 ---
 
-<div align="center">
-
-### ☁️ Build. Observe. Improve.
-
-*CloudOps Dashboard — bringing cloud workspace visibility into one place.*
-
-</div>
+**CloudOps Dashboard**  
+AWS Cloud Infrastructure & DevOps Automation Platform

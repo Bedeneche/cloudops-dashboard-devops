@@ -10,6 +10,7 @@ const awsRoutes = require('./routes/aws');
 const authenticateToken = require('./middleware/auth');
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(helmet());
 

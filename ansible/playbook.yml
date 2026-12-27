@@ -1,0 +1,41 @@
+- name: Configure the CI tools server
+  hosts: tools
+  become: true
+  tasks:
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2, docker-buildx]
+        update_cache: true
+
+    - name: Kernel setting needed by SonarQube
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-sonarqube.conf
+        content: "vm.max_map_count=524288\n"
+        mode: "0644"
+
+    - name: Apply kernel settings
+      ansible.builtin.command: sysctl --system
+      changed_when: false
+
+    - name: Copy tool definitions
+      ansible.builtin.copy:
+        src: ../tools/
+        dest: /opt/tools/
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Find the docker group id
+      ansible.builtin.getent:
+        database: group
+        key: docker
+
+    - name: Write compose settings
+      ansible.builtin.copy:
+        dest: /opt/tools/.env
+        content: "DOCKER_GID={{ ansible_facts.getent_group.docker[1] }}\n"
+        mode: "0600"
+
+    - name: Start Jenkins, SonarQube and Nexus
+      ansible.builtin.command: docker compose up -d --build
+      args:
+        chdir: /opt/tools

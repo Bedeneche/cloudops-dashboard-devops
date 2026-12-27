@@ -63,7 +63,7 @@ function CreateProject() {
       )
 
       setStep(2)
-    } catch (error) {
+    } catch {
       setError('Unable to connect to the server. Please try again.')
     } finally {
       setSaving(false)
@@ -91,8 +91,8 @@ function CreateProject() {
           </h1>
           <p>
             {step === 1
-              ? 'Set up your cloud workspace with your project details.'
-              : 'Prepare a secure AWS connection to monitor your infrastructure.'}
+              ? 'Configure your project workspace for AWS infrastructure and DevOps operations.'
+              : 'Prepare a secure AWS integration for infrastructure visibility and management.'}
           </p>
         </div>
 
@@ -100,7 +100,7 @@ function CreateProject() {
           <form className="card onboarding-form" onSubmit={handleSubmit}>
             <div className="form-section-heading">
               <h2>Project details</h2>
-              <p>Tell us about the application you want to monitor.</p>
+              <p>Provide the application details for your CloudOps environment.</p>
             </div>
 
             <div className="form-group">
@@ -225,7 +225,7 @@ function CreateProject() {
         )}
 
         <p className="onboarding-footer">
-          Secure cloud management starts with a properly configured project.
+          Cloud infrastructure management starts with a properly configured project.
         </p>
       </section>
     </main>

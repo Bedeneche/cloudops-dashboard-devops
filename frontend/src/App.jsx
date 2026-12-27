@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './App.css'
 import CreateProject from './CreateProject.jsx'
 
@@ -72,15 +72,15 @@ function AuthScreen() {
             <div className="illustration-line line-three" />
           </div>
 
-          <h1>One dashboard.<br />Complete cloud visibility.</h1>
+          <h1>AWS infrastructure.<br />Unified DevOps visibility.</h1>
           <p>
-            Monitor infrastructure, manage deployments, and understand
-            application health from one centralized workspace.
+            Manage cloud infrastructure, delivery pipelines, container workloads,
+            security and observability from one centralized workspace.
           </p>
         </div>
 
         <div className="auth-panel-footer">
-          CloudOps Dashboard · AWS DevOps Platform
+          AWS Cloud Infrastructure & DevOps Automation Platform
         </div>
       </section>
 
@@ -216,7 +216,7 @@ function Dashboard({ user, project }) {
     window.location.assign('/')
   }
 
-  const fetchInstances = async () => {
+  const fetchInstances = useCallback(async () => {
     setEc2Loading(true)
     setEc2Error('')
 
@@ -242,26 +242,46 @@ function Dashboard({ user, project }) {
     } finally {
       setEc2Loading(false)
     }
-  }
+  }, [region])
 
   useEffect(() => {
-    if (activePage === 'Infrastructure') {
-      fetchInstances()
+    if (activePage !== 'Infrastructure') return
+
+    let cancelled = false
+
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        fetchInstances()
+      }
+    })
+
+    return () => {
+      cancelled = true
     }
-  }, [activePage, region])
+  }, [activePage, fetchInstances])
 
   const navigation = [
     { name: 'Overview', icon: '⌂' },
     { name: 'Infrastructure', icon: '▦' },
     { name: 'Deployment', icon: '⇧' },
+    { name: 'CI/CD Pipeline', icon: '⚙' },
+    { name: 'Container Registry', icon: '▣' },
+    { name: 'Kubernetes', icon: '☸' },
+    { name: 'GitOps', icon: '↻' },
+    { name: 'Security', icon: '⌑' },
     { name: 'Observability', icon: '◉' },
   ]
 
   const pageDescriptions = {
     Overview: 'Your cloud workspace at a glance.',
     Infrastructure: 'Explore your AWS infrastructure resources.',
-    Deployment: 'Track your application deployment workflow.',
-    Observability: 'Monitor application health and performance.',
+    Deployment: 'Manage application deployment workflows.',
+    'CI/CD Pipeline': 'Automate build, test, scan and delivery workflows.',
+    'Container Registry': 'Manage application container images and versions.',
+    Kubernetes: 'View Kubernetes clusters, workloads and services.',
+    GitOps: 'Manage declarative application delivery with Argo CD.',
+    Security: 'Review code quality, vulnerabilities and image scan results.',
+    Observability: 'Monitor application health, metrics and performance.',
   }
 
   return (
@@ -294,7 +314,7 @@ function Dashboard({ user, project }) {
           <div className="dashboard-heading">
             <div>
               <p className="dashboard-muted">CLOUD WORKSPACE / {activePage.toUpperCase()}</p>
-              <h1>{activePage === 'Overview' ? 'Welcome to CloudOps' : activePage}</h1>
+              <h1>{activePage === 'Overview' ? 'Welcome to CloudOps Dashboard' : activePage}</h1>
               <p className="dashboard-muted">{pageDescriptions[activePage]}</p>
             </div>
             <span className="dashboard-region">Region: {region}</span>
@@ -319,7 +339,7 @@ function Dashboard({ user, project }) {
                   </div>
                   <div>
                     <span className="dashboard-detail-label">AWS CONNECTION</span>
-                    <span className="dashboard-status">Configured</span>
+                    <span className="dashboard-status">Verification required</span>
                   </div>
                   <div>
                     <span className="dashboard-detail-label">PROJECT STATUS</span>
@@ -446,12 +466,12 @@ function Dashboard({ user, project }) {
             </>
           )}
 
-          {['Deployment', 'Observability'].includes(activePage) && (
+          {!['Overview', 'Infrastructure'].includes(activePage) && (
             <article className="dashboard-card">
               <h3>{activePage}</h3>
               <p>{pageDescriptions[activePage]}</p>
-              <span className="dashboard-status">Integration pending</span>
-              <p>Live information will appear here when this module is integrated.</p>
+              <span className="dashboard-status">Planned integration</span>
+              <p>This module will display live information after its corresponding DevOps service is implemented and connected.</p>
             </article>
           )}
         </section>
@@ -467,22 +487,29 @@ function App() {
 
   useEffect(() => {
     const token = sessionStorage.getItem('cloudops_token')
-
-    if (!token) {
-      setStatus('logged-out')
-      return
-    }
-
-    const headers = {
-      Authorization: `Bearer ${token}`,
-    }
+    let cancelled = false
 
     const loadWorkspace = async () => {
+      await Promise.resolve()
+
+      if (cancelled) return
+
+      if (!token) {
+        setStatus('logged-out')
+        return
+      }
+
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      }
+
       try {
         const [userResponse, projectResponse] = await Promise.all([
           fetch(`${API}/auth/me`, { headers }),
           fetch(`${API}/projects`, { headers }),
         ])
+
+        if (cancelled) return
 
         if (userResponse.status === 401 || projectResponse.status === 401) {
           sessionStorage.removeItem('cloudops_token')
@@ -497,15 +524,23 @@ function App() {
         const userData = await userResponse.json()
         const projectData = await projectResponse.json()
 
+        if (cancelled) return
+
         setUser(userData.user || userData)
         setProject(projectData.project || null)
         setStatus(projectData.project ? 'dashboard' : 'create-project')
       } catch {
-        setStatus('error')
+        if (!cancelled) {
+          setStatus('error')
+        }
       }
     }
 
     loadWorkspace()
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   if (status === 'loading') {

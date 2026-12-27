@@ -14,3 +14,12 @@ terraform/*.tfplan
 
 *.swp
 *.backup-*
+.env
+.terraform/
+*.tfstate*
+*.tfvars
+*.pem
+ansible/inventory.ini
+
+*.bak
+*.backup
