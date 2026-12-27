@@ -1,3 +1,4 @@
+import AwsConnection from './AwsConnection'
 import { useState } from 'react'
 
 function CreateProject() {
@@ -195,22 +196,7 @@ function CreateProject() {
               <p>Connection status for your selected AWS region.</p>
             </div>
 
-            <div className="aws-connection-status">
-              <div>
-                <strong>AWS connection</strong>
-                <p>Region: {region}</p>
-              </div>
-              <span className="connection-pending">Not connected</span>
-            </div>
-
-            <div className="onboarding-info">
-              <span>ⓘ</span>
-              For security, CloudOps will use an IAM role with limited permissions. Never share or paste your AWS secret access keys.
-            </div>
-
-            <p className="form-help aws-help">
-              Actual AWS connection will be implemented through the backend and verified before infrastructure data is displayed.
-            </p>
+            <AwsConnection region={region} />
 
             <div className="onboarding-actions">
               <button
