@@ -55,7 +55,6 @@ module "eks" {
     }
   }
 
-  depends_on = [aws_iam_role_policy_attachment.ebs_csi]
 }
 
 # Read-only EC2 access for the backend pod (no access keys)
