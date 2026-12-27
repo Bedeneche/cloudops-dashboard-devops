@@ -51,7 +51,7 @@ resource "aws_instance" "tools" {
   instance_type               = "t3.xlarge"
   subnet_id                   = module.vpc.public_subnets[0]
   associate_public_ip_address = true
-  vpc_security_group_ids      = [aws_security_group.tools.id]
+  vpc_security_group_ids      = [aws_security_group.tools.id, aws_security_group.github_hooks.id]
   iam_instance_profile        = aws_iam_instance_profile.tools.name
   key_name                    = var.key_name
 
