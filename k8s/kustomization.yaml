@@ -11,8 +11,8 @@ configMapGenerator:
       - schema.sql
 images:
   - name: backend
-    newName: REGISTRY/cloudops-backend
-    newTag: "initial"
+    newName: 378591035530.dkr.ecr.us-east-1.amazonaws.com/cloudops-backend
+    newTag: "4-041ffe8"
   - name: frontend
-    newName: REGISTRY/cloudops-frontend
-    newTag: "initial"
+    newName: 378591035530.dkr.ecr.us-east-1.amazonaws.com/cloudops-frontend
+    newTag: "4-041ffe8"
