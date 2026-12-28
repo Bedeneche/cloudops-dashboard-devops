@@ -12,7 +12,7 @@ configMapGenerator:
 images:
   - name: backend
     newName: 378591035530.dkr.ecr.us-east-1.amazonaws.com/cloudops-backend
-    newTag: "9-3cd6ed7"
+    newTag: "10-516f8e0"
   - name: frontend
     newName: 378591035530.dkr.ecr.us-east-1.amazonaws.com/cloudops-frontend
-    newTag: "9-3cd6ed7"
+    newTag: "10-516f8e0"
