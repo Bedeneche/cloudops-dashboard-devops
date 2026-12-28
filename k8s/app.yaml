@@ -89,6 +89,7 @@ spec:
   # Plain HTTP demo: only your IP may connect. Replace before deploying.
   loadBalancerSourceRanges:
     - 102.88.167.167/32
+    - 102.90.125.49/32
   selector: { app: frontend }
   ports:
     - port: 80
