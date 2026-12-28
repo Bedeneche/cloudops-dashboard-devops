@@ -1,118 +1,130 @@
 # CloudOps Dashboard
 
-### AWS Cloud Infrastructure & DevOps Automation Platform
+**AWS Cloud Infrastructure and DevOps Automation Platform**
 
-CloudOps Dashboard is a cloud operations and DevOps engineering project
-designed to bring application infrastructure, deployment workflows,
-container management, security and observability into one platform.
+My final project for Tech365 DevOps training: a three-tier web application taken from a local build to an automated deployment on Amazon EKS.
 
-This project combines a React frontend, Node.js API and PostgreSQL
-database with an AWS-based infrastructure and automation implementation.
+**Author:** Bede Chinecherem Chukwude
+**Credit:** the application is adapted from the CloudOps Dashboard project by Mahek Gupta.
 
-## Project objectives
+## What it does
 
-- Provision AWS infrastructure using Terraform.
-- Establish reusable and secure infrastructure configurations.
-- Build CI/CD workflows with Jenkins.
-- Perform code quality analysis with SonarQube.
-- Scan source code and container images with Trivy.
-- Build and store container images using Docker and Amazon ECR.
-- Deploy workloads to Amazon EKS.
-- Implement GitOps delivery using Argo CD.
-- Monitor infrastructure and applications using Prometheus and Grafana.
+Users register, create a project and view the EC2 instances in a chosen AWS region. The backend reads them through a read-only IAM role, so no access keys are stored in the code.
 
-## Application technology
+## Pipeline
 
-| Component | Technology |
+```mermaid
+flowchart LR
+  A[git push] --> B[GitHub webhook]
+  B --> C[Jenkins]
+  C --> D[Gitleaks]
+  D --> E[Lint and build]
+  E --> F[SonarQube gate]
+  F --> G[Nexus]
+  G --> H[Docker build]
+  H --> I[Trivy]
+  I --> J[Amazon ECR]
+  J --> K[Manifest commit]
+  K --> L[Argo CD]
+  L --> M[Amazon EKS]
+  M --> N[Prometheus and Grafana]
+```
+
+## Tools
+
+| Area | Tools |
 |---|---|
-| Frontend | React, Vite, JavaScript |
-| Backend | Node.js, Express |
-| Database | PostgreSQL |
-| Authentication | JWT |
-| Cloud integration | AWS SDK |
-| Infrastructure as Code | Terraform |
-| Containerisation | Docker |
-| CI/CD | Jenkins |
-| Code quality | SonarQube |
-| Vulnerability scanning | Trivy |
-| Container registry | Amazon ECR |
-| Orchestration | Kubernetes, Amazon EKS |
-| GitOps | Argo CD |
+| Application | React, Node.js, Express, PostgreSQL |
+| Containers | Docker, Docker Compose |
+| Infrastructure | Terraform (S3 remote state), AWS VPC, EKS, ECR, EC2 |
+| Configuration | Ansible |
+| CI | Jenkins, GitHub webhooks |
+| Quality and security | SonarQube, Trivy, Gitleaks |
+| Artifacts | Nexus Repository, Amazon ECR |
+| CD | Argo CD (GitOps) |
 | Monitoring | Prometheus, Grafana |
 
-## Application capabilities
+## Repository layout
 
-| Module | Description | Status |
-|---|---|---|
-| Authentication | User registration and login | Existing functionality |
-| Project workspace | Project configuration and details | Existing functionality |
-| AWS infrastructure | EC2 instance visibility | Existing functionality |
-| Deployment | Deployment management | Planned integration |
-| CI/CD pipeline | Automated build and delivery | Planned integration |
-| Container registry | Image management with ECR | Planned integration |
-| Kubernetes | EKS workload visibility | Planned integration |
-| GitOps | Argo CD integration | Planned integration |
-| Security | Code and image scanning | Planned integration |
-| Observability | Prometheus and Grafana | Planned integration |
+```
+backend/     frontend/    compose.yaml    Jenkinsfile
+terraform/   ansible/     tools/          k8s/
+argocd/      monitoring/  docs/
+```
 
-Status will be updated as each component is implemented and validated.
+## Screenshots
 
-## Repository structure
+### The application
+Live EC2 data, read through the backend's IAM role.
 
-The repository will progressively include:
+![CloudOps infrastructure page listing three running EC2 instances](docs/screenshots/13-app-ec2.png)
 
-- `frontend/` — React application.
-- `backend/` — Express API.
-- `terraform/` — Infrastructure provisioning and state bootstrap.
-- `jenkins/` — CI/CD pipeline definitions.
-- `kubernetes/` — Kubernetes manifests.
-- `argocd/` — GitOps application configuration.
-- `monitoring/` — Prometheus and Grafana configuration.
-- `docs/` — Architecture, setup, security and deployment documentation.
+### Continuous integration
+The GitHub webhook starts a build on every push.
 
-## Development approach
+![GitHub webhook with a successful delivery](docs/screenshots/01-github-webhook.png)
 
-The project is being developed incrementally:
+![Jenkins pipeline with all stages passing](docs/screenshots/02-jenkins-pipeline-green.png)
 
-1. Review and customise the existing application.
-2. Validate frontend, backend and database functionality.
-3. Implement and test Docker configurations.
-4. Build Terraform infrastructure and remote state configuration.
-5. Implement CI/CD and security scanning.
-6. Deploy application workloads to Amazon EKS.
-7. Configure Argo CD GitOps delivery.
-8. Implement Prometheus and Grafana monitoring.
-9. Document and validate the complete solution.
+### Security gate in action
+In build #2, Trivy blocked the backend image because of a critical vulnerability in the npm copy bundled with the base image. Removing npm from the runtime image fixed it.
 
-## Security principles
+![Jenkins build history showing Trivy stopping build 2](docs/screenshots/03-jenkins-trivy-gate.png)
 
-- Do not commit AWS access keys, passwords or secrets.
-- Use IAM roles and least-privilege permissions.
-- Keep application secrets outside source code.
-- Scan source code and container images.
-- Use immutable image tags for deployments.
-- Protect Terraform state and its access permissions.
+### Code quality
+The quality gate passed. SonarQube still reports 1 security issue and 3 reliability issues to fix, and there is no test coverage yet.
 
-## Project scope
+![SonarQube quality gate passed](docs/screenshots/14-sonarqube-passed.png)
 
-This is a hands-on DevOps and cloud engineering portfolio project.
-Features will only be described as implemented after they have been
-configured and tested. It is not represented as a production-certified
-cloud management service.
+### Artifacts and images
+![Nexus artifacts](docs/screenshots/04-nexus-artifacts.png)
 
-## Credits and attribution
+![Backend images in Amazon ECR](docs/screenshots/05-ecr-backend.png)
 
-The initial application structure and implementation were derived
-from the public CloudOps Dashboard project by **Mahek Gupta**:
+![Frontend images in Amazon ECR](docs/screenshots/06-ecr-frontend.png)
 
-https://github.com/Mahek-319/cloudops-dashboard
+### AWS infrastructure
+![Active EKS cluster](docs/screenshots/07-eks-cluster.png)
 
-This repository is an independently customised and extended DevOps
-implementation. Original contributions are acknowledged, and subsequent
-infrastructure, automation and application changes will be documented
-as this project develops.
+![Running EC2 instances](docs/screenshots/08-ec2-instances.png)
 
----
+### Deployment
+![Argo CD application, synced and healthy](docs/screenshots/09-argocd-tree.png)
 
-**CloudOps Dashboard**  
-AWS Cloud Infrastructure & DevOps Automation Platform
+![Running pods and services](docs/screenshots/10-kubectl-pods.png)
+
+### Monitoring
+![Grafana dashboard for the cloudops namespace](docs/screenshots/11-grafana-dashboard.png)
+
+![Prometheus alert rule groups, including cloudops](docs/screenshots/12-grafana-alert-rules.png)
+
+## Run locally
+
+Create a `.env` file in the project root with `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `JWT_SECRET`, then:
+
+```bash
+docker compose up -d --build
+```
+
+Open http://localhost:8080. The EC2 page needs AWS credentials, which the local setup does not provide.
+
+## Deploy to AWS
+
+Follow [docs/RUNBOOK.md](docs/RUNBOOK.md). The resources cost money while they run, so tear them down afterwards.
+
+## Challenges solved
+
+- Docker Desktop engine returning errors on Windows.
+- A missing `location` block that broke the Nginx configuration.
+- A Terraform `depends_on` that caused an "Invalid count argument" error.
+- A SonarQube project key that clashed only by letter case.
+- A vulnerable package in the base image, caught by Trivy.
+- A GitHub token without write access, which blocked the GitOps commit.
+
+## Limitations and next steps
+
+- No automated tests yet, and the open SonarQube issues need fixing.
+- The demo uses HTTP, limited to approved IP addresses. HTTPS with a domain is next.
+- PostgreSQL runs as a single pod, without backups.
+- SonarQube uses its embedded evaluation database.
+- Monitoring covers the cluster and pods; the API does not yet expose its own metrics.
